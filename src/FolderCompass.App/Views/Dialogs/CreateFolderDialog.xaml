@@ -1,0 +1,31 @@
+<Window x:Class="FolderCompass.Views.CreateFolderDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Создать папку" Height="220" Width="500"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="{Binding ParentPath, StringFormat='Будет создана в: {0}'}"
+                   TextTrimming="CharacterEllipsis" Foreground="Gray" Margin="0,0,0,12"/>
+
+        <TextBlock Grid.Row="1" Text="Имя папки:" Margin="0,0,0,4"/>
+        <TextBox Grid.Row="2" Text="{Binding FolderName, UpdateSourceTrigger=PropertyChanged}"
+                 Padding="8,6" FontSize="14"/>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right"
+                    VerticalAlignment="Bottom">
+            <Button Content="Отмена" Command="{Binding CancelCommand}"
+                    CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
+                    Style="{StaticResource Btn}" Margin="0,0,8,0"/>
+            <Button Content="Создать" Command="{Binding CreateCommand}"
+                    CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
+                    Style="{StaticResource BtnPrimary}"/>
+        </StackPanel>
+    </Grid>
+</Window>

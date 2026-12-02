@@ -424,3 +424,37 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+## Visual Studio / .NET
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+.vs/
+*.user
+*.suo
+*.cache
+*.log
+*.tmp
+TestResults/
+
+## Rider
+.idea/
+
+## Build artifacts
+publish/
+installer/output/
+
+## SQLite
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+## OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+## Temporary design
+design/exports/tmp/

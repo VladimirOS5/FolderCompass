@@ -1,0 +1,36 @@
+<Window x:Class="FolderCompass.Views.CreateFileDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Создать файл" Height="260" Width="500"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="{Binding ParentPath, StringFormat='Будет создан в: {0}'}"
+                   TextTrimming="CharacterEllipsis" Foreground="Gray" Margin="0,0,0,12"/>
+
+        <TextBlock Grid.Row="1" Text="Тип файла:" Margin="0,0,0,4"/>
+        <ComboBox Grid.Row="2" ItemsSource="{Binding AvailableTypes}"
+                  SelectedItem="{Binding SelectedType}" Padding="8,6"/>
+
+        <TextBlock Grid.Row="3" Text="Имя файла:" Margin="0,12,0,4"/>
+        <TextBox Grid.Row="3" Text="{Binding FileName, UpdateSourceTrigger=PropertyChanged}"
+                 Padding="8,6" Margin="0,32,0,0"/>
+
+        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right"
+                    VerticalAlignment="Bottom">
+            <Button Content="Отмена" Command="{Binding CancelCommand}"
+                    CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
+                    Style="{StaticResource Btn}" Margin="0,0,8,0"/>
+            <Button Content="Создать" Command="{Binding CreateCommand}"
+                    CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
+                    Style="{StaticResource BtnPrimary}"/>
+        </StackPanel>
+    </Grid>
+</Window>

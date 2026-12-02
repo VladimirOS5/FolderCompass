@@ -1,0 +1,14 @@
+<Window x:Class="FolderCompass.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:FolderCompass.ViewModels"
+        Title="FolderCompass — Навигатор по папкам"
+        Height="760" Width="1200"
+        Background="#F5F5F5">
+    <Window.DataContext>
+        <vm:MainViewModel/>
+    </Window.DataContext>
+    <Grid>
+        <ContentControl Content="{Binding CurrentView}"/>
+    </Grid>
+</Window>
