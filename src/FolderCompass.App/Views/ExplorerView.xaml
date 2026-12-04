@@ -10,6 +10,7 @@
 
         <HierarchicalDataTemplate DataType="{x:Type models:FileSystemItem}" ItemsSource="{Binding Children}">
             <StackPanel Orientation="Horizontal" Margin="2">
+                <CheckBox IsChecked="{Binding IsChecked}" VerticalAlignment="Center" Margin="0,0,6,0"/>
                 <Image Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center"
                        Source="{Binding Converter={StaticResource FileIconConv}}"/>
                 <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
@@ -67,10 +68,14 @@
             <Border Background="White" CornerRadius="8" Padding="8">
                 <TreeView x:Name="FolderTree"
                           ItemsSource="{Binding RootItems}"
-                          ItemContainerStyle="{StaticResource TreeLineItem}"
                           VirtualizingStackPanel.IsVirtualizing="True"
                           SelectedItemChanged="FolderTree_SelectedItemChanged"
-                          TreeViewItem.Expanded="FolderTree_Expanded"/>
+                          TreeViewItem.Expanded="FolderTree_Expanded"
+                          PreviewMouseRightButtonDown="FolderTree_PreviewMouseRightButtonDown">
+                    <TreeView.ItemContainerStyle>
+                        <Style TargetType="TreeViewItem" BasedOn="{StaticResource TreeLineItem}"/>
+                    </TreeView.ItemContainerStyle>
+                </TreeView>
             </Border>
 
             <GridSplitter Grid.Column="1" Width="8" HorizontalAlignment="Center" Background="Transparent"/>

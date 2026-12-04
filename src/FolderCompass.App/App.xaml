@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:FolderCompass.ViewModels"
              xmlns:views="clr-namespace:FolderCompass.Views"
+             xmlns:conv="clr-namespace:FolderCompass.Converters"
              StartupUri="MainWindow.xaml"
              ShutdownMode="OnMainWindowClose">
     <Application.Resources>
@@ -10,7 +11,8 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Themes/ModernTheme.xaml"/>
             </ResourceDictionary.MergedDictionaries>
-
+            <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+            <conv:InvertBoolConverter x:Key="InvertBool"/>
             <DataTemplate DataType="{x:Type vm:StartViewModel}">
                 <views:StartView/>
             </DataTemplate>

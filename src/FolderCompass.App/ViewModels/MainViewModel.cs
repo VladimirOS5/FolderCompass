@@ -15,6 +15,7 @@ public partial class MainViewModel : ObservableObject
     public PathListService PathList { get; } = new();
     public CacheService Cache { get; }
     public TrayService Tray { get; } = new();
+    public ObsidianService Obsidian { get; }
 
     [ObservableProperty] private object _currentView;
 
@@ -22,8 +23,8 @@ public partial class MainViewModel : ObservableObject
     {
         Extensions = new ExtensionService(Store);
         Cache = new CacheService(Store);
-        var start = new StartViewModel(this);
-        _currentView = start;
+        Obsidian = new ObsidianService(Store);
+        _currentView = new StartViewModel(this);
     }
 
     public void NavigateToExplorer(string rootPath) =>

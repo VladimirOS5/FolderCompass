@@ -129,3 +129,9 @@ INSERT OR IGNORE INTO ext_descriptions (ext,name,category,short_desc,long_desc,p
     ('ai','Illustrator','Дизайн','Файл Adobe Illustrator.','Векторная графика.','Illustrator, Inkscape','low'),
     ('fig','Figma','Дизайн','Файл Figma.','Макеты интерфейсов.','Figma','low'),
     ('sketch','Sketch','Дизайн','Файл Sketch.','Макеты macOS.','Sketch','low');
+
+    -- Настройки Obsidian
+INSERT OR IGNORE INTO settings (key, value) VALUES
+    ('obsidian_vault_path', ''),
+    ('obsidian_templates_folder', ''),
+    ('obsidian_notes_folder', '');

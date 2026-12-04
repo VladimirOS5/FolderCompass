@@ -46,10 +46,8 @@ public partial class ExplorerViewModel : ObservableObject
         finally { IsBusy = false; }
     }
 
-    partial void OnSelectedItemChanged(FileSystemItem? value)
-    {
+    partial void OnSelectedItemChanged(FileSystemItem? value) =>
         CurrentExtensionInfo = value?.Extension == null ? null : _main.Extensions.GetInfo(value.Extension);
-    }
 
     public async Task ExpandNodeAsync(FileSystemItem node)
     {
@@ -63,14 +61,31 @@ public partial class ExplorerViewModel : ObservableObject
         catch (Exception ex) { StatusText = $"Ошибка: {ex.Message}"; }
     }
 
+    // ===== выделение =====
+    public List<FileSystemItem> GetTargetItems()
+    {
+        var list = new List<FileSystemItem>();
+        CollectChecked(RootItems, list);
+        if (list.Count == 0 && SelectedItem != null) list.Add(SelectedItem);
+        return list;
+    }
+
+    private static void CollectChecked(IEnumerable<FileSystemItem> items, List<FileSystemItem> acc)
+    {
+        foreach (var i in items)
+        {
+            if (i.IsChecked) acc.Add(i);
+            CollectChecked(i.Children, acc);
+        }
+    }
+
+    // ===== навигация =====
     [RelayCommand] private void GoHome() => _main.NavigateToStart();
-
     [RelayCommand] private void Refresh() => _ = LoadRootAsync();
+    [RelayCommand] private void CancelScan() => _cts?.Cancel();
 
-    [RelayCommand] private void CancelScan() { _cts?.Cancel(); }
-
-    [RelayCommand]
-    private void OpenFile()
+    // ===== операции с файлами =====
+    public void OpenFile()
     {
         if (SelectedItem == null || !File.Exists(SelectedItem.FullPath)) return;
         if (_main.Shell.IsDangerous(SelectedItem.FullPath) || _main.Shell.HasMaskedExtension(SelectedItem.FullPath))
@@ -82,23 +97,20 @@ public partial class ExplorerViewModel : ObservableObject
         catch (Exception ex) { MessageBox.Show($"Не удалось открыть: {ex.Message}"); }
     }
 
-    [RelayCommand]
-    private void OpenLocation()
+    public void OpenLocation()
     {
         if (SelectedItem == null) return;
         _main.Shell.OpenLocation(SelectedItem.FullPath);
     }
 
-    [RelayCommand]
-    private void CopyPath()
+    public void CopyPath()
     {
         if (SelectedItem == null) return;
-        _main.Shell.CopyPath(SelectedItem.FullPath);
+        _main.Shell.CopyPaths(new[] { SelectedItem.FullPath });
         StatusText = "Путь скопирован";
     }
 
-    [RelayCommand]
-    private void ShowExtensionInfo()
+    public void ShowExtensionInfo()
     {
         if (SelectedItem == null) return;
         var ext = SelectedItem.Extension ?? Path.GetExtension(SelectedItem.FullPath);
@@ -107,10 +119,69 @@ public partial class ExplorerViewModel : ObservableObject
         dlg.ShowDialog();
     }
 
+    // ===== контекстное меню =====
+    public void CtxCopyPaths()
+    {
+        var items = GetTargetItems();
+        _main.Shell.CopyPaths(items.Select(i => i.FullPath));
+        StatusText = $"Скопировано путей: {items.Count}";
+    }
+
+    public void CtxCopyNames()
+    {
+        var items = GetTargetItems();
+        _main.Shell.CopyNames(items.Select(i => i.FullPath));
+        StatusText = $"Скопировано названий: {items.Count}";
+    }
+
+    public void CtxCopyFiles()
+    {
+        var items = GetTargetItems().Where(i => !i.IsDirectory).ToList();
+        if (items.Count == 0) { StatusText = "Нет файлов для копирования"; return; }
+        _main.Shell.CopyFiles(items.Select(i => i.FullPath));
+        StatusText = $"Файлов в буфере: {items.Count}";
+    }
+
+    public void CtxCutFiles()
+    {
+        var items = GetTargetItems();
+        _main.Shell.CutFiles(items.Select(i => i.FullPath));
+        StatusText = $"Вырезано: {items.Count} (вставьте в проводнике)";
+    }
+
+    public void CtxDelete()
+    {
+        var items = GetTargetItems();
+        if (items.Count == 0) return;
+        var msg = items.Count == 1
+            ? $"Отправить в корзину: {items[0].Name}?"
+            : $"Отправить в корзину элементов: {items.Count}?";
+        if (MessageBox.Show(msg, "Удаление", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            return;
+
+        int ok = 0;
+        foreach (var i in items.ToList())
+        {
+            var (success, err) = _main.Shell.DeleteToRecycleBin(i.FullPath, i.IsDirectory);
+            if (success) ok++; else StatusText = $"Не удалено {i.Name}: {err}";
+        }
+        StatusText = $"В корзину отправлено: {ok}";
+        _ = LoadRootAsync();
+    }
+
+    public void MakeObsidianNote()
+    {
+        var items = GetTargetItems();
+        if (items.Count == 0) { StatusText = "Нечего добавлять в заметку"; return; }
+        var vm = new ObsidianNoteDialogViewModel(_main, items);
+        var dlg = new ObsidianNoteDialog { DataContext = vm, Owner = Application.Current.MainWindow };
+        dlg.ShowDialog();
+    }
+
+    // ===== создание =====
     [RelayCommand]
     private void CreateFolder()
     {
-        if (SelectedItem == null && RootItems.Count == 0) return;
         var target = SelectedItem?.IsDirectory == true ? SelectedItem.FullPath : RootPath;
         var dlg = new CreateFolderDialog { DataContext = new CreateFolderDialogViewModel(target) };
         if (dlg.ShowDialog() != true) return;
@@ -120,7 +191,7 @@ public partial class ExplorerViewModel : ObservableObject
         _ = LoadRootAsync();
     }
 
-        [RelayCommand]
+    [RelayCommand]
     private void CreateFile()
     {
         var target = SelectedItem?.IsDirectory == true ? SelectedItem.FullPath : RootPath;

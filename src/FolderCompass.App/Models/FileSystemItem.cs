@@ -16,6 +16,7 @@ public partial class FileSystemItem : ObservableObject
     [ObservableProperty] private bool _isSelected;
     [ObservableProperty] private bool _isLoaded;
     [ObservableProperty] private bool _isDummy;
+    [ObservableProperty] private bool _isChecked;   // чекбокс мультивыделения
 
     public ObservableCollection<FileSystemItem> Children { get; } = new();
 
@@ -28,6 +29,4 @@ public partial class FileSystemItem : ObservableObject
         Size = size;
         LastModified = lastModified;
     }
-
-    public static FileSystemItem Dummy => new("(загрузка...)", false) { IsDummy = true };
 }
