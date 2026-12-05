@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using FolderCompass.Services;
 using Microsoft.Win32;
 
 namespace FolderCompass.ViewModels;
@@ -14,6 +15,7 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty] private bool _warnExecutables;
     [ObservableProperty] private bool _launchWithWindows;
     [ObservableProperty] private bool _minimizeToTray;
+    [ObservableProperty] private bool _isDarkTheme;
 
     [ObservableProperty] private string _obsidianVaultPath = "";
     [ObservableProperty] private string _obsidianTemplatesFolder = "";
@@ -44,10 +46,11 @@ public partial class SettingsViewModel : ObservableObject
             WarnExecutables   = dict.GetValueOrDefault("warn_executables") == "true";
             LaunchWithWindows = dict.GetValueOrDefault("launch_with_windows") == "true";
             MinimizeToTray    = dict.GetValueOrDefault("minimize_to_tray") == "true";
+            IsDarkTheme       = dict.GetValueOrDefault("theme") == "dark";
 
-            ObsidianVaultPath        = dict.GetValueOrDefault("obsidian_vault_path", "");
-            ObsidianTemplatesFolder  = dict.GetValueOrDefault("obsidian_templates_folder", "");
-            ObsidianNotesFolder      = dict.GetValueOrDefault("obsidian_notes_folder", "");
+            ObsidianVaultPath       = dict.GetValueOrDefault("obsidian_vault_path", "");
+            ObsidianTemplatesFolder = dict.GetValueOrDefault("obsidian_templates_folder", "");
+            ObsidianNotesFolder     = dict.GetValueOrDefault("obsidian_notes_folder", "");
         }
         catch { }
     }
@@ -66,6 +69,7 @@ public partial class SettingsViewModel : ObservableObject
                 ("warn_executables",    WarnExecutables.ToString().ToLower()),
                 ("launch_with_windows", LaunchWithWindows.ToString().ToLower()),
                 ("minimize_to_tray",    MinimizeToTray.ToString().ToLower()),
+                ("theme",               IsDarkTheme ? "dark" : "light"),
                 ("obsidian_vault_path",       ObsidianVaultPath),
                 ("obsidian_templates_folder", ObsidianTemplatesFolder),
                 ("obsidian_notes_folder",     ObsidianNotesFolder)
@@ -96,6 +100,12 @@ public partial class SettingsViewModel : ObservableObject
     partial void OnObsidianVaultPathChanged(string value) => SaveAll();
     partial void OnObsidianTemplatesFolderChanged(string value) => SaveAll();
     partial void OnObsidianNotesFolderChanged(string value) => SaveAll();
+
+    partial void OnIsDarkThemeChanged(bool value)
+    {
+        ThemeService.Apply(value ? ThemeService.Dark : ThemeService.Light);
+        SaveAll();
+    }
 
     [RelayCommand]
     private void BrowseVault()

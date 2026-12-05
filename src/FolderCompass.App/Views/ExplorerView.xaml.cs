@@ -9,6 +9,9 @@ namespace FolderCompass.Views;
 
 public partial class ExplorerView : UserControl
 {
+    private bool _painting;
+    private bool _paintValue;
+
     public ExplorerView() => InitializeComponent();
 
     private ExplorerViewModel? Vm => DataContext as ExplorerViewModel;
@@ -26,10 +29,7 @@ public partial class ExplorerView : UserControl
         if (Vm is not null) await Vm.ExpandNodeAsync(node);
     }
 
-    /// <summary>
-    /// ПКМ: выделяем элемент под курсором и показываем свеже созданное контекстное меню.
-    /// Меню живёт только на время показа — конфликтов логического родителя не возникает.
-    /// </summary>
+    /// <summary>ПКМ: выделить элемент под курсором + показать контекстное меню.</summary>
     private void FolderTree_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
     {
         if ((e.OriginalSource as FrameworkElement)?.DataContext is not FileSystemItem item || Vm is null)
@@ -41,6 +41,39 @@ public partial class ExplorerView : UserControl
         var menu = BuildContextMenu();
         menu.Placement = PlacementMode.MousePoint;
         menu.IsOpen = true;
+    }
+
+    /// <summary>Начало «кисти»: ЛКМ по строке (кроме чекбоксов и стрелок) задаёт режим отметки.</summary>
+    private void FolderTree_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.OriginalSource is ButtonBase) return; // чекбокс/стрелка работают сами
+        if ((e.OriginalSource as FrameworkElement)?.DataContext is not FileSystemItem item) return;
+
+        _painting = true;
+        _paintValue = !item.IsChecked;
+        item.IsChecked = _paintValue;
+    }
+
+    /// <summary>Ведение мышью: строки под курсором принимают режим кисти.</summary>
+    private void FolderTree_PreviewMouseMove(object sender, MouseEventArgs e)
+    {
+        if (!_painting || e.LeftButton != MouseButtonState.Pressed) return;
+        if ((e.OriginalSource as FrameworkElement)?.DataContext is FileSystemItem item
+            && item.IsChecked != _paintValue)
+        {
+            item.IsChecked = _paintValue;
+        }
+    }
+
+    private void FolderTree_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e) => _painting = false;
+
+    private void FolderTree_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.A && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
+        {
+            Vm?.SelectAll();
+            e.Handled = true;
+        }
     }
 
     private ContextMenu BuildContextMenu()

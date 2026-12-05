@@ -4,10 +4,13 @@
         xmlns:vm="clr-namespace:FolderCompass.ViewModels"
         Title="FolderCompass — Навигатор по папкам"
         Height="760" Width="1200"
-        Background="#F5F5F5">
+        Background="{DynamicResource AppBackground}">
+
+
     <Window.DataContext>
         <vm:MainViewModel/>
     </Window.DataContext>
+
     <Grid>
         <ContentControl Content="{Binding CurrentView}"/>
     </Grid>

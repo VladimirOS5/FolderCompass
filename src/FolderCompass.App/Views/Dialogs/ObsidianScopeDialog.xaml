@@ -1,0 +1,31 @@
+<Window x:Class="FolderCompass.Views.ObsidianScopeDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Что добавить в заметку?" Height="260" Width="520"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="{DynamicResource AppBackground}">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"
+                   Foreground="{DynamicResource TextBrush}"
+                   Text="{Binding FolderCount, StringFormat='В выделении папок: {0}. Что добавить в заметку?'}"/>
+
+        <StackPanel Grid.Row="1" Margin="0,16,0,0">
+            <RadioButton Content="Папки со всем содержимым (файлы и вложенные папки)"
+                         IsChecked="{Binding IncludeContents}" GroupName="scope" Margin="0,4"/>
+            <RadioButton Content="Только папки как отдельные объекты"
+                         IsChecked="{Binding IncludeContents, Converter={StaticResource InvertBool}}"
+                         GroupName="scope" Margin="0,4"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+            <Button Content="Отмена" Style="{StaticResource Btn}" Margin="0,0,8,0" Click="Cancel_Click"/>
+            <Button Content="Далее" Style="{StaticResource BtnPrimary}" Click="Ok_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

@@ -79,12 +79,35 @@ public partial class ExplorerViewModel : ObservableObject
         }
     }
 
+    public void SelectAll()
+    {
+        SetChecked(RootItems, true);
+        StatusText = "Отмечены все загруженные элементы";
+    }
+
+    public void ClearSelection()
+    {
+        SetChecked(RootItems, false);
+        StatusText = "Отметки сняты";
+    }
+
+    private static void SetChecked(IEnumerable<FileSystemItem> items, bool value)
+    {
+        foreach (var i in items)
+        {
+            i.IsChecked = value;
+            SetChecked(i.Children, value);
+        }
+    }
+
     // ===== навигация =====
     [RelayCommand] private void GoHome() => _main.NavigateToStart();
     [RelayCommand] private void Refresh() => _ = LoadRootAsync();
     [RelayCommand] private void CancelScan() => _cts?.Cancel();
+    [RelayCommand] private void SelectAllCommand() => SelectAll();
+    [RelayCommand] private void ClearSelectionCommand() => ClearSelection();
 
-    // ===== операции с файлами =====
+    // ===== операции =====
     public void OpenFile()
     {
         if (SelectedItem == null || !File.Exists(SelectedItem.FullPath)) return;
@@ -169,13 +192,43 @@ public partial class ExplorerViewModel : ObservableObject
         _ = LoadRootAsync();
     }
 
+    /// <summary>Заметка Obsidian: если в выделении есть папки — сначала диалог области.</summary>
     public void MakeObsidianNote()
     {
         var items = GetTargetItems();
         if (items.Count == 0) { StatusText = "Нечего добавлять в заметку"; return; }
+
+        if (items.Any(i => i.IsDirectory))
+        {
+            var scopeVm = new ObsidianScopeDialogViewModel(
+                items.Count(i => i.IsDirectory),
+                items.Count(i => !i.IsDirectory));
+            var scopeDlg = new ObsidianScopeDialog
+            {
+                DataContext = scopeVm,
+                Owner = Application.Current.MainWindow
+            };
+            if (scopeDlg.ShowDialog() != true) return;
+
+            if (scopeVm.IncludeContents)
+                items = ExpandRecursive(items);
+        }
+
         var vm = new ObsidianNoteDialogViewModel(_main, items);
         var dlg = new ObsidianNoteDialog { DataContext = vm, Owner = Application.Current.MainWindow };
         dlg.ShowDialog();
+    }
+
+    private List<FileSystemItem> ExpandRecursive(List<FileSystemItem> items)
+    {
+        var result = new List<FileSystemItem>();
+        foreach (var i in items)
+        {
+            result.Add(i);
+            if (i.IsDirectory)
+                result.AddRange(_main.Scanner.CollectRecursive(i.FullPath));
+        }
+        return result;
     }
 
     // ===== создание =====

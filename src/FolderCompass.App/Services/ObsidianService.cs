@@ -30,14 +30,42 @@ public class ObsidianService
         cmd.ExecuteNonQuery();
     }
 
+    /// <summary>
+    /// Шаблоны: из указанной папки, а если она пуста — автопоиск по vault:
+    /// файлы "Шаблон*.md" либо любые .md внутри папок *шаблон* / *template*.
+    /// </summary>
     public List<string> ListTemplates()
     {
         var folder = GetSetting("obsidian_templates_folder");
-        if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder)) return new List<string>();
-        return Directory.EnumerateFiles(folder, "*.md").OrderBy(f => f).ToList();
+        if (!string.IsNullOrWhiteSpace(folder) && Directory.Exists(folder))
+            return Directory.EnumerateFiles(folder, "*.md").OrderBy(f => f).ToList();
+
+        var vault = GetSetting("obsidian_vault_path");
+        if (string.IsNullOrWhiteSpace(vault) || !Directory.Exists(vault))
+            return new List<string>();
+
+        var found = new List<string>();
+        try
+        {
+            foreach (var file in Directory.EnumerateFiles(vault, "*.md", SearchOption.AllDirectories))
+            {
+                var name = Path.GetFileNameWithoutExtension(file);
+                var dirName = Path.GetFileName(Path.GetDirectoryName(file) ?? "");
+
+                if (name.StartsWith("Шаблон", StringComparison.OrdinalIgnoreCase)
+                    || dirName.Contains("шаблон", StringComparison.OrdinalIgnoreCase)
+                    || dirName.Contains("template", StringComparison.OrdinalIgnoreCase))
+                {
+                    found.Add(file);
+                }
+            }
+        }
+        catch (UnauthorizedAccessException) { }
+        catch (IOException) { }
+
+        return found.OrderBy(f => f).ToList();
     }
 
-    /// <summary>Подставляет заголовок, дату и пути в шаблон.</summary>
     public string FillTemplate(string templateText, string title, IReadOnlyList<string> paths)
     {
         var lines = templateText.Replace("\r\n", "\n").Split('\n').ToList();
